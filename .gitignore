@@ -213,3 +213,7 @@ supervisord.pid
 **.pem 
 images
 compose/firebase-admin-credentials.json
+
+# exclude .envrc and .direnv/
+.envrc
+.direnv/
