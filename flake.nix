@@ -14,7 +14,9 @@
           config.allowUnfree = true;
         };
 
-        python = pkgs.python310;
+        python = pkgs.python311;
+        nodejs = pkgs.nodejs_22; # LTS
+        postgresql = pkgs.postgresql_15; # 11+ per README
         
         pythonBuildInputs = with pkgs; [
           stdenv.cc.cc
@@ -24,6 +26,7 @@
           libjpeg
           zlib
           ncurses
+          libxcrypt
         ];
       in
       {
@@ -34,20 +37,18 @@
 
           buildInputs = with pkgs; [
             python
-            nodejs-18_x
-            postgresql_11
+            nodejs
+            postgresql
             redis
             git
           ] ++ pythonBuildInputs;
 
           shellHook = ''
             export LD_LIBRARY_PATH="${pkgs.lib.makeLibraryPath pythonBuildInputs}:$LD_LIBRARY_PATH"
-            export CFLAGS="-I${pkgs.postgresql.dev}/include -I${pkgs.libffi.dev}/include"
-            export LDFLAGS="-L${pkgs.postgresql.lib}/lib -L${pkgs.libffi}/lib"
             export PATH="$PWD/.venv/bin:$PATH"
             
             if [ ! -d ".venv" ]; then
-              python -m venv .venv
+              ${python}/bin/python -m venv .venv
               source .venv/bin/activate
               pip install --upgrade pip
               pip install -r requirements.txt
